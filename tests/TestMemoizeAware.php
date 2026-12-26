@@ -136,4 +136,50 @@ class TestMemoizeAware extends TestCase
         // Test its called 6 times.
         $this->assertEquals(6, static::$class::countLog());
     }
+
+    /**
+     * Test the value is fetched again after the cache is flushed.
+     */
+    public function testFetchesAgainAfterFlush(): void
+    {
+        static::$class->getThing('flush', 1, 2);
+        static::$class->flush();
+        static::$class->getThing('flush', 1, 2);
+
+        $this->assertEquals(2, static::$class::countLog());
+    }
+
+    /**
+     * Test a null result is cached, not fetched every time.
+     */
+    public function testNullResultIsCached(): void
+    {
+        $this->assertNull(static::$class->getNothing());
+        $this->assertNull(static::$class->getNothing());
+        $this->assertEquals(1, static::$class::countLog());
+    }
+
+    /**
+     * Test the cache is shared by every object of the class.
+     */
+    public function testCacheIsSharedBetweenObjects(): void
+    {
+        $first  = static::$class->getThing('shared', 1, 2);
+        $second = (new HasMemoizeAware())->getThing('shared', 1, 2);
+
+        $this->assertSame($first, $second);
+        $this->assertEquals(1, static::$class::countLog());
+    }
+
+    /**
+     * Test using the method name in the hash keeps methods apart.
+     */
+    public function testMethodNameInHashKeepsMethodsApart(): void
+    {
+        $thing = static::$class->getThing('method', 1, 2);
+        $other = static::$class->getOtherThing('method', 1, 2);
+
+        $this->assertNotSame($thing, $other);
+        $this->assertEquals(2, static::$class::countLog());
+    }
 }
