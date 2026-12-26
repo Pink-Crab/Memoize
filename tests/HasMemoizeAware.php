@@ -23,7 +23,7 @@ class HasMemoizeAware
     /**
      * Log of all memoize functions called.
      *
-     * @var array
+     * @var object[]
      */
     protected static $calledLog = [];
 
@@ -53,6 +53,39 @@ class HasMemoizeAware
                 return $this->doGetResults($param1, $param2, $param3);
             }
         );
+    }
+
+    /**
+     * The same as getThing(), but with its own name in the hash.
+     */
+    public function getOtherThing(mixed $param1, mixed $param2, mixed $param3): object
+    {
+        return $this->memoize(
+            $this->generateHash(__METHOD__, $param1, $param2, $param3),
+            fn (): object => $this->doGetResults($param1, $param2, $param3)
+        );
+    }
+
+    /**
+     * Simulates an operation that finds nothing.
+     */
+    public function getNothing(): mixed
+    {
+        return $this->memoize(
+            $this->generateHash(__METHOD__),
+            function () {
+                $this->doGetResults(null, null, null);
+                return null;
+            }
+        );
+    }
+
+    /**
+     * Clears the cache.
+     */
+    public function flush(): void
+    {
+        $this->flushMemoize();
     }
 
     /**
