@@ -35,23 +35,25 @@ trait Memoizable
     /**
      * Object cache for common queries.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected static $memoizeCacheStore = array();
 
     /**
      * If the value doesnt exist, execute and store, then return.
      *
+     * @template T
      * @param string $hash
-     * @param callable $fetch
-     * @return mixed
+     * @param callable(): T $fetch
+     * @return T
      */
     protected function memoize(string $hash, callable $fetch)
     {
         if (!array_key_exists($hash, self::$memoizeCacheStore)) {
             self::$memoizeCacheStore[$hash] = $fetch();
         }
-        return self::$memoizeCacheStore[$hash] ?? null;
+        /** @var T */
+        return self::$memoizeCacheStore[$hash];
     }
 
     /**
@@ -69,9 +71,9 @@ trait Memoizable
      * Ensures that all parts are cast strings.
      * Will serialize object & arrays.
      *
-     * @param array $parts
-     * @return array
-     * @throws Exception If unserializable part.I
+     * @param array<int|string, mixed> $parts
+     * @return array<int|string, string>
+     * @throws \Exception If a part can not be serialized.
      */
     protected function mapHashParts(array $parts): array
     {
